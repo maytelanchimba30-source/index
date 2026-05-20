@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tres en Raya Neón: 20 Niveles</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+            background: linear-gradient(45deg, #0f0c29, #302b63, #24243e, #0a0a2a);
+            background-size: 400% 400%;
+            animation: lucesFondo 10s ease infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        @keyframes lucesFondo {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h1, h2 {
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 40px #00ffff;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            border: 1px solid #00ffff;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .active {
+            display: flex;
+        }
+
+        button {
+            background: transparent;
+            color: #fff;
+            border: 2px solid #ff00ff;
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            text-shadow: 0 0 5px #ff00ff;
+            box-shadow: 0 0 10px #ff00ff inset, 0 0 10px #ff00ff;
+            transition: all 0.3s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background: #ff00ff;
+            box-shadow: 0 0 20px #ff00ff inset, 0 0 30px #ff00ff;
+        }
+
+        .btn-cyan {
+            border-color: #00ffff;
+            text-shadow: 0 0 5px #00ffff;
+            box-shadow: 0 0 10px #00ffff inset, 0 0 10px #00ffff;
+        }
+
+        .btn-cyan:hover:not(:disabled) {
+            background: #00ffff;
+            color: #000;
+            box-shadow: 0 0 20px #00ffff inset, 0 0 30px #00ffff;
+        }
+
+        /* Estilo para botones bloqueados */
+        button:disabled {
+            border-color: #555;
+            color: #555;
+            text-shadow: none;
+            box-shadow: none;
+            cursor: not-allowed;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Cuadrícula de 20 niveles */
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .level-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-gap: 10px;
+            margin-top: 20px;
+        }
+
+        .cell {
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.2) inset;
+            transition: all 0.2s;
+        }
+
+        .cell:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .cell.x {
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff;
+            box-shadow: 0 0 15px #ff00ff inset;
+            border-color: #ff00ff;
+        }
+
+        .cell.o {
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+            box-shadow: 0 0 15px #00ffff inset;
+            border-color: #00ffff;
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 10px;
+            font-size: 18px;
+            text-shadow: 0 0 5px #fff;
+        }
+
+        .medal {
+            font-size: 80px;
+            margin: 10px 0;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.5));
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- MENÚ PRINCIPAL -->
+    <div id="menuScreen" class="screen active">
+        <h1>✨ Tres en Raya Neón ✨</h1>
+        <p>Selecciona tu modo de juego</p>
+        <button onclick="selectMode('pvp')">Jugar con un Compañero</button>
+        <button class="btn-cyan" onclick="showLevels()">Modo Campaña (20 Niveles)</button>
+    </div>
+
+    <!-- SELECCIÓN DE NIVEL -->
+    <div id="levelScreen" class="screen">
+        <h2>Campaña de 20 Niveles</h2>
+        <p>Gana para desbloquear el siguiente</p>
+        <div class="level-grid" id="levelsContainer">
+            <!-- Los botones se generan por JavaScript -->
+        </div>
+        <button style="margin-top: 20px;" onclick="showScreen('menuScreen')">Volver</button>
+    </div>
+
+    <!-- PANTALLA DE JUEGO -->
+    <div id="gameScreen" class="screen">
+        <h2 id="currentLevelText" style="margin: 0 0 15px 0;">Nivel 1</h2>
+        <div class="hud">
+            <span id="turnDisplay">Turno: X</span>
+            <span id="timerDisplay">Tiempo: 0s</span>
+        </div>
+        <div class="board" id="board">
+            <div class="cell" onclick="makeMove(0)"></div>
+            <div class="cell" onclick="makeMove(1)"></div>
+            <div class="cell" onclick="makeMove(2)"></div>
+            <div class="cell" onclick="makeMove(3)"></div>
+            <div class="cell" onclick="makeMove(4)"></div>
+            <div class="cell" onclick="makeMove(5)"></div>
+            <div class="cell" onclick="makeMove(6)"></div>
+            <div class="cell" onclick="makeMove(7)"></div>
+            <div class="cell" onclick="makeMove(8)"></div>
+        </div>
+        <button style="margin-top: 30px;" onclick="showScreen('menuScreen'); clearInterval(timer);">Rendirse</button>
+    </div>
+
+    <!-- PANTALLA DE RESULTADOS -->
+    <div id="resultScreen" class="screen">
+        <h1 id="resultTitle">¡Ganaste!</h1>
+        <p id="resultTime">Tiempo: 0s</p>
+        <div id="medalContainer" class="medal">🥇</div>
+        <p id="medalText">¡Medalla de Oro!</p>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button onclick="showLevels()">Lista de Niveles</button>
+            <button class="btn-cyan" id="nextLevelBtn" onclick="nextLevel()" style="display:none;">Siguiente Nivel</button>
+        </div>
+    </div>
+
+    <script>
+        // --- MOTOR DE AUDIO (Se mantiene igual) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'X') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(880, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime); gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'O') {
+                osc.type = 'square'; osc.frequency.setValueAtTime(440, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.15);
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime); gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+            } else if (type === 'win') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(440, audioCtx.currentTime); osc.frequency.setValueAtTime(554.37, audioCtx.currentTime + 0.1); osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.2); osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime); gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.6);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.6);
+            } else if (type === 'lose' || type === 'tie') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(300, audioCtx.currentTime); osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.4);
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime); gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.4);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            }
+        }
+
+        // --- SISTEMA DE PROGRESIÓN ---
+        let highestLevelUnlocked = 1; // Nivel máximo desbloqueado (Empieza en 1)
+        const totalLevels = 20;
+
+        function generateLevelButtons() {
+            const container = document.getElementById('levelsContainer');
+            container.innerHTML = ''; // Limpiar antes de generar
+
+            for (let i = 1; i <= totalLevels; i++) {
+                const btn = document.createElement('button');
+                btn.innerText = `Nivel ${i}`;
+                
+                if (i <= highestLevelUnlocked) {
+                    btn.classList.add('btn-cyan');
+                    btn.onclick = () => startGame('pve', i);
+                } else {
+                    btn.disabled = true;
+                    btn.innerText = `🔒 Nivel ${i}`;
+                }
+                container.appendChild(btn);
+            }
+        }
+
+        // --- LÓGICA DEL JUEGO ---
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let gameMode = 'pvp';
+        let currentLevel = 1;
+        let gameActive = false;
+        let timeElapsed = 0;
+        let timer;
+
+        const winConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showLevels() {
+            generateLevelButtons();
+            showScreen('levelScreen');
+        }
+
+        function selectMode(mode) {
+            document.getElementById('currentLevelText').style.display = 'none';
+            startGame(mode, 1);
+        }
+
+        function startGame(mode, level) {
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+
+            gameMode = mode;
+            currentLevel = level;
+            board = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameActive = true;
+            timeElapsed = 0;
+            
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.innerText = '';
+                cell.className = 'cell';
+            });
+            
+            document.getElementById('turnDisplay').innerText = 'Turno: X';
+            document.getElementById('timerDisplay').innerText = 'Tiempo: 0s';
+            
+            if (gameMode === 'pve') {
+                document.getElementById('currentLevelText').style.display = 'block';
+                document.getElementById('currentLevelText').innerText = `Nivel ${currentLevel}`;
+            }
+
+            clearInterval(timer);
+            timer = setInterval(() => {
+                if(gameActive) {
+                    timeElapsed++;
+                    document.getElementById('timerDisplay').innerText = `Tiempo: ${timeElapsed}s`;
+                }
+            }, 1000);
+
+            showScreen('gameScreen');
+        }
+
+        function makeMove(index) {
+            if (board[index] !== '' || !gameActive) return;
+
+            board[index] = currentPlayer;
+            updateCell(index, currentPlayer);
+            checkResult();
+
+            if (gameActive && gameMode === 'pve' && currentPlayer === 'O') {
+                setTimeout(robotMove, 600); 
+            }
+        }
+
+        function updateCell(index, player) {
+            const cells = document.querySelectorAll('.cell');
+            cells[index].innerText = player;
+            cells[index].classList.add(player.toLowerCase());
+            
+            playSound(player);
+
+            if(gameActive) {
+                currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+                document.getElementById('turnDisplay').innerText = `Turno: ${currentPlayer}`;
+            }
+        }
+
+        function robotMove() {
+            let bestMove;
+            // Progresión de la IA:
+            // Nivel 1: 10% inteligente. Nivel 20: 100% inteligente (Minimax)
+            const intelligenceCurve = (currentLevel / 20); 
+
+            if (Math.random() < intelligenceCurve) {
+                bestMove = getBestMove();
+            } else {
+                bestMove = getRandomMove();
+            }
+
+            if (bestMove !== null) {
+                board[bestMove] = currentPlayer;
+                updateCell(bestMove, currentPlayer);
+                checkResult();
+            }
+        }
+
+        function getRandomMove() {
+            const available = board.map((val, idx) => val === '' ? idx : null).filter(val => val !== null);
+            if (available.length === 0) return null;
+            return available[Math.floor(Math.random() * available.length)];
+        }
+
+        function getBestMove() {
+            let bestScore = -Infinity;
+            let move = null;
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === '') {
+                    board[i] = 'O';
+                    let score = minimax(board, 0, false);
+                    board[i] = '';
+                    if (score > bestScore) {
+                        bestScore = score;
+                        move = i;
+                    }
+                }
+            }
+            return move !== null ? move : getRandomMove();
+        }
+
+        function minimax(boardState, depth, isMaximizing) {
+            let result = checkWinnerCode();
+            if (result === 'O') return 10 - depth;
+            if (result === 'X') return depth - 10;
+            if (result === 'tie') return 0;
+
+            if (isMaximizing) {
+                let bestScore = -Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (boardState[i] === '') {
+                        boardState[i] = 'O';
+                        let score = minimax(boardState, depth + 1, false);
+                        boardState[i] = '';
+                        bestScore = Math.max(score, bestScore);
+                    }
+                }
+                return bestScore;
+            } else {
+                let bestScore = Infinity;
+                for (let i = 0; i < 9; i++) {
+                    if (boardState[i] === '') {
+                        boardState[i] = 'X';
+                        let score = minimax(boardState, depth + 1, true);
+                        boardState[i] = '';
+                        bestScore = Math.min(score, bestScore);
+                    }
+                }
+                return bestScore;
+            }
+        }
+
+        function checkWinnerCode() {
+            for (let i = 0; i < winConditions.length; i++) {
+                const [a, b, c] = winConditions[i];
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    return board[a];
+                }
+            }
+            if (!board.includes('')) return 'tie';
+            return null;
+        }
+
+        function checkResult() {
+            const result = checkWinnerCode();
+            if (result) {
+                gameActive = false;
+                clearInterval(timer);
+                setTimeout(() => showResult(result), 300);
+            }
+        }
+
+        function showResult(winner) {
+            const title = document.getElementById('resultTitle');
+            const medalContainer = document.getElementById('medalContainer');
+            const medalText = document.getElementById('medalText');
+            const nextBtn = document.getElementById('nextLevelBtn');
+            
+            document.getElementById('resultTime').innerText = `Tiempo: ${timeElapsed} segundos`;
+            nextBtn.style.display = 'none'; // Ocultar por defecto
+
+            if (winner === 'tie') {
+                playSound('tie');
+                title.innerText = "¡Empate!";
+                medalContainer.innerText = "🤝";
+                medalText.innerText = "Casi. Debes GANAR para avanzar.";
+            } else {
+                if (gameMode === 'pve' && winner === 'O') {
+                    playSound('lose');
+                    title.innerText = "¡Perdiste!";
+                    medalContainer.innerText = "💀";
+                    medalText.innerText = "El robot fue mejor. ¡Inténtalo de nuevo!";
+                } else {
+                    playSound('win');
+                    title.innerText = "¡Ganaste!";
+                    
+                    // Lógica de desbloqueo de niveles
+                    if (gameMode === 'pve' && currentLevel === highestLevelUnlocked && currentLevel < totalLevels) {
+                        highestLevelUnlocked++;
+                        nextBtn.style.display = 'inline-block'; // Mostrar botón de siguiente
+                        nextBtn.innerText = `Ir al Nivel ${currentLevel + 1}`;
+                    }
+
+                    // Medallas
+                    if (timeElapsed <= 5) {
+                        medalContainer.innerText = "🥇";
+                        medalText.innerText = "¡Oro! Reflejos de ninja.";
+                    } else if (timeElapsed <= 12) {
+                        medalContainer.innerText = "🥈";
+                        medalText.innerText = "¡Plata! Muy buen ritmo.";
+                    } else {
+                        medalContainer.innerText = "🥉";
+                        medalText.innerText = "¡Bronce! Lento pero seguro.";
+                    }
+                }
+            }
+            showScreen('resultScreen');
+        }
+
+        function nextLevel() {
+            startGame('pve', currentLevel + 1);
+        }
+    </script>
+</body>
+</html>
